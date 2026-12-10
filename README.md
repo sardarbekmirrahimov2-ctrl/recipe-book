@@ -77,38 +77,82 @@ erDiagram
 
 ## Установка и запуск
 
-Нужны **Node.js 20+** и **Docker Desktop**.
+Команды ниже даны для PowerShell (Windows). В macOS и Linux вместо `Copy-Item` используйте `cp`, а `psql` вызывайте просто как `psql`.
 
-### 1. Backend
+### 1. Что установить
 
-```bash
+- **Node.js 20+** (LTS): https://nodejs.org
+- **Git**: https://git-scm.com
+- База данных, один из вариантов:
+  - **Docker Desktop**: проще всего, база поднимается одной командой;
+  - **PostgreSQL 16** без Docker.
+
+### 2. Скачать проект
+
+```powershell
+git clone https://github.com/sardarbekmirrahimov2-ctrl/recipe-book.git
+cd recipe-book
+```
+
+### 3. Поднять базу данных
+
+**Вариант А: Docker**
+
+```powershell
 cd backend
-cp .env.example .env        # в Windows: copy .env.example .env
-docker compose up -d        # PostgreSQL; schema.sql и seed.sql применятся сами при первом запуске
+docker compose up -d
+```
+
+При первом запуске Docker создаст базу и заполнит её из `sql/schema.sql` и `sql/seed.sql`. Пересоздать базу с нуля: `docker compose down`, удалить папку `pgdata`, затем снова `docker compose up -d`.
+
+**Вариант Б: PostgreSQL без Docker**
+
+В установщике PostgreSQL задайте пароль для пользователя `postgres`. Затем в папке `backend` выполните команды; первые две спросят этот пароль, последняя — пароль `recipes`:
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE ROLE recipes LOGIN PASSWORD 'recipes';" -c "CREATE DATABASE recipes OWNER recipes;"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -d recipes -c "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U recipes -d recipes -f sql/schema.sql -f sql/seed.sql
+```
+
+Последняя команда, если выполнить её повторно, пересоздаёт таблицы и тестовые данные заново.
+
+### 4. Запустить backend
+
+В папке `backend`:
+
+```powershell
+Copy-Item .env.example .env
 npm install
-npm run dev                 # http://localhost:3000/api
+npm run dev
 ```
 
-Пересоздать БД с нуля: `docker compose down`, удалить папку `pgdata`, затем снова `docker compose up -d`.
+Должна появиться строка `API: http://localhost:3000/api`. Не закрывайте это окно.
 
-Без Docker (локальный PostgreSQL 16):
+`.env` не хранится в репозитории, поэтому на каждом компьютере его создают из `.env.example`. Для учебного запуска значений из примера достаточно; `JWT_SECRET` можно заменить на любую длинную случайную строку.
 
-```bash
-psql -U postgres -c "CREATE ROLE recipes LOGIN PASSWORD 'recipes';" -c "CREATE DATABASE recipes OWNER recipes;"
-psql -U postgres -d recipes -c "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
-psql -U recipes -d recipes -f sql/schema.sql -f sql/seed.sql
-```
+### 5. Запустить frontend
 
-Те же две последние команды пересоздают таблицы и тестовые данные заново.
+Во **втором** окне терминала, в папке `frontend`:
 
-### 2. Frontend
-
-```bash
-cd frontend
-cp .env.example .env
+```powershell
+Copy-Item .env.example .env
 npm install
-npm run dev                 # http://localhost:5173
+npm run dev
 ```
+
+Откройте http://localhost:5173.
+
+### Частые проблемы
+
+| Симптом | Причина и решение |
+|---|---|
+| «Сервер недоступен» на сайте | Не запущен backend: проверьте первое окно. |
+| `ECONNREFUSED 5432` в окне backend | База не запущена: запустите Docker Desktop или службу PostgreSQL. |
+| `password authentication failed` | Пароль в `DATABASE_URL` в `backend/.env` не совпадает с паролем пользователя `recipes` в базе. |
+| Порт 5432 занят (Docker) | Уже работает другой PostgreSQL. Укажите `DB_PORT=5433` в `.env` и поменяйте порт в `DATABASE_URL`. |
+| `npm` не найден | Закройте и снова откройте терминал после установки Node.js. |
+| Тестовые данные не появились (Docker) | Скрипты выполняются только при пустой базе: `docker compose down`, удалить `pgdata`, `docker compose up -d`. |
 
 ### Тестовые пользователи
 
