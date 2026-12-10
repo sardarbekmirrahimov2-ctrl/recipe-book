@@ -31,6 +31,10 @@ frontend/
 
 Четыре таблицы в 3НФ: `users`, `categories`, `recipes`, `favorites`.
 
+![ER-диаграмма](docs/er-diagram.png)
+
+Та же схема в Mermaid:
+
 ```mermaid
 erDiagram
     USERS ||--o{ RECIPES : "пишет (author_id)"
