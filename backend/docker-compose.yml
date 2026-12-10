@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-recipes}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-recipes}
+      POSTGRES_DB: ${DB_NAME:-recipes}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+      # При первом запуске (пустой pgdata) Postgres сам выполнит эти файлы по алфавиту
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
