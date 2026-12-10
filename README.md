@@ -156,13 +156,14 @@ npm run dev
 
 ### Выкладка в интернет
 
-Сайт и API работают как **один** веб-сервис на [Render](https://render.com): `npm run build` в корне собирает фронтенд, и Express отдаёт его вместе с `/api`. Настройки сервиса описаны в `render.yaml`. База данных — бесплатный PostgreSQL на [Neon](https://neon.tech).
+Всё описано в `render.yaml` и разворачивается на [Render](https://render.com) одной кнопкой:
 
-1. **Neon**: создать проект и открыть SQL Editor. Выполнить содержимое `backend/sql/schema.sql`, затем `backend/sql/seed.sql`. Скопировать connection string из кнопки Connect.
-2. **Render**: New → Blueprint → выбрать этот репозиторий. Когда Render спросит `DATABASE_URL`, вставить строку из Neon. `JWT_SECRET` Render сгенерирует сам.
-3. Через 3–5 минут сайт откроется по адресу вида `https://recipe-book-xxxx.onrender.com`.
+- **recipe-book-db** — бесплатная база PostgreSQL. Её адрес Render сам передаёт сервису в `DATABASE_URL`.
+- **recipe-book** — один веб-сервис: `npm run build` в корне собирает фронтенд, и Express отдаёт его вместе с `/api`. При первом запуске (`AUTO_INIT_DB=true`) сервер видит пустую базу и выполняет `sql/schema.sql` и `sql/seed.sql`. `JWT_SECRET` Render генерирует сам.
 
-На бесплатном тарифе Render сервис засыпает после 15 минут без запросов. Первое открытие после этого занимает около минуты.
+Как развернуть: Render → **New → Blueprint** → указать этот репозиторий → **Deploy Blueprint**. Через 5–10 минут сайт откроется по адресу вида `https://recipe-book-xxxx.onrender.com`.
+
+Ограничения бесплатного тарифа: сервис засыпает после 15 минут без запросов, и первое открытие после этого занимает около минуты. Бесплатная база Render работает 30 дней, потом её нужно пересоздать.
 
 ### Тестовые пользователи
 

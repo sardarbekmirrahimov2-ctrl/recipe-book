@@ -9,6 +9,7 @@ import categoryRoutes from './routes/categories.js';
 import recipeRoutes from './routes/recipes.js';
 import { errorHandler, notFoundHandler } from './errors.js';
 import { pool } from './db.js';
+import { initDbIfEmpty } from './init-db.js';
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET не задан. Скопируйте .env.example в .env');
@@ -50,6 +51,14 @@ app.use(errorHandler);
 
 // Последняя линия защиты: процесс не завершается из-за случайной ошибки
 process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err));
+
+if (process.env.AUTO_INIT_DB === 'true') {
+  try {
+    if (await initDbIfEmpty(pool)) console.log('База была пустой: созданы таблицы и тестовые данные');
+  } catch (err) {
+    console.error('Не удалось инициализировать базу:', err.message);
+  }
+}
 
 const port = Number(process.env.PORT) || 3000;
 app.listen(port, () => console.log(`API: http://localhost:${port}/api`));

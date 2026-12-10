@@ -1,10 +1,18 @@
-# Render Blueprint: один бесплатный веб-сервис, который отдаёт API и собранный фронтенд.
-# База данных — внешняя (Neon), её строку подключения вводят при создании сервиса.
+# Render Blueprint: бесплатная база PostgreSQL и один веб-сервис,
+# который отдаёт API и собранный фронтенд.
+databases:
+  - name: recipe-book-db
+    plan: free
+    region: frankfurt
+    databaseName: recipes
+    user: recipes
+
 services:
   - type: web
     name: recipe-book
     runtime: node
     plan: free
+    region: frankfurt
     buildCommand: npm run build
     startCommand: npm start
     healthCheckPath: /api/health
@@ -12,7 +20,11 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_URL
-        sync: false # Render спросит значение при создании
+        fromDatabase: # адрес базы Render подставит сам
+          name: recipe-book-db
+          property: connectionString
+      - key: AUTO_INIT_DB
+        value: "true" # при первом запуске создать таблицы и тестовые данные
       - key: JWT_SECRET
         generateValue: true # Render сам сгенерирует случайный секрет
       - key: JWT_EXPIRES_IN
