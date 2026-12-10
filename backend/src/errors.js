@@ -54,6 +54,7 @@ export function errorHandler(err, req, res, next) {
     case '23505': // unique_violation
       return res.status(409).json({ error: 'Такая запись уже существует' });
     case '23503': // foreign_key_violation
+    case '23001': // restrict_violation (ON DELETE RESTRICT в PostgreSQL 17+)
       return res.status(409).json({
         error: 'Операция нарушает связь между таблицами (запись используется или ссылается на несуществующую)',
       });
