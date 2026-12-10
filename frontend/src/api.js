@@ -1,5 +1,7 @@
 // Обёртка над fetch: базовый URL, JSON, токен в Authorization и понятные ошибки
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+// Для разработки — отдельный backend на :3000; в продакшене сайт и API на одном домене
+const API_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:3000/api');
 const TOKEN_KEY = 'token';
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);

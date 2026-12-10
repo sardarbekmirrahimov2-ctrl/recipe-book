@@ -154,6 +154,16 @@ npm run dev
 | `npm` не найден | Закройте и снова откройте терминал после установки Node.js. |
 | Тестовые данные не появились (Docker) | Скрипты выполняются только при пустой базе: `docker compose down`, удалить `pgdata`, `docker compose up -d`. |
 
+### Выкладка в интернет
+
+Сайт и API работают как **один** веб-сервис на [Render](https://render.com): `npm run build` в корне собирает фронтенд, и Express отдаёт его вместе с `/api`. Настройки сервиса описаны в `render.yaml`. База данных — бесплатный PostgreSQL на [Neon](https://neon.tech).
+
+1. **Neon**: создать проект и открыть SQL Editor. Выполнить содержимое `backend/sql/schema.sql`, затем `backend/sql/seed.sql`. Скопировать connection string из кнопки Connect.
+2. **Render**: New → Blueprint → выбрать этот репозиторий. Когда Render спросит `DATABASE_URL`, вставить строку из Neon. `JWT_SECRET` Render сгенерирует сам.
+3. Через 3–5 минут сайт откроется по адресу вида `https://recipe-book-xxxx.onrender.com`.
+
+На бесплатном тарифе Render сервис засыпает после 15 минут без запросов. Первое открытие после этого занимает около минуты.
+
 ### Тестовые пользователи
 
 `anna@example.com`, `boris@example.com`, `vera@example.com`, `gleb@example.com`, `dina@example.com`. Пароль у всех: `password123`.

@@ -1,0 +1,12 @@
+{
+  "name": "recipe-book",
+  "private": true,
+  "description": "Сборка и запуск для хостинга (Render): один сервер отдаёт и API, и фронтенд",
+  "scripts": {
+    "build": "npm ci --prefix backend && npm ci --include=dev --prefix frontend && npm run build --prefix frontend",
+    "start": "npm start --prefix backend"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

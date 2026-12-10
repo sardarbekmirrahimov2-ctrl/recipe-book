@@ -1,4 +1,7 @@
 import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
@@ -33,6 +36,14 @@ app.get('/api/health', async (req, res, next) => {
 app.use('/api', authRoutes); // /api/auth/*, /api/me
 app.use('/api/categories', categoryRoutes);
 app.use('/api/recipes', recipeRoutes);
+
+// В продакшене тот же сервер отдаёт собранный фронтенд (frontend/dist)
+const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/dist');
+if (fs.existsSync(path.join(distDir, 'index.html'))) {
+  app.use(express.static(distDir));
+  // Любой не-API путь (например /login) открывает SPA, дальше маршрутизирует React Router
+  app.get(/^(?!\/api(\/|$)).*/, (req, res) => res.sendFile(path.join(distDir, 'index.html')));
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);
